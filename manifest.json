@@ -1,0 +1,15 @@
+{
+  "name": "我的衣橱",
+  "short_name": "衣橱",
+  "description": "天气 · 衣橱 · 搭配 —— 个人自用穿搭助手",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7fb",
+  "theme_color": "#ff8fab",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

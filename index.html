@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="衣橱">
+<meta name="theme-color" content="#ff8fab">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="css/style.css">
+<title>我的衣橱 · 天气穿搭</title>
+</head>
+<body>
+
+<main id="app">
+
+  <!-- ===== 首页：天气 + 概览 ===== -->
+  <section class="page active" id="page-home">
+    <header class="home-hero">
+      <div class="loc-row">
+        <span class="loc-name" id="locName">📍 获取位置中…</span>
+        <span class="flex1"></span>
+        <button class="mini-btn" id="btnSearchCity">🔍 城市</button>
+        <button class="mini-btn" id="btnGps">定位</button>
+      </div>
+      <div class="weather-main">
+        <div class="w-left">
+          <div class="w-temp"><span id="wTemp">--</span><span class="w-deg">°C</span></div>
+          <div class="w-desc"><span id="wIcon">⏳</span><span id="wText">正在获取天气…</span></div>
+          <div class="w-extra" id="wExtra">体感 --° · 湿度 --% · 风 -- km/h</div>
+        </div>
+        <div class="w-emoji" id="wEmoji">⛅</div>
+      </div>
+      <div class="w-days" id="wDays"></div>
+      <div class="w-error" id="wError" hidden></div>
+    </header>
+
+    <div class="ov-grid">
+      <button class="ov-card" data-goto="closet"><span class="ov-num" id="ovReady">0</span><span class="ov-label">待穿</span></button>
+      <button class="ov-card" data-goto="closet"><span class="ov-num" id="ovWash">0</span><span class="ov-label">待洗</span></button>
+      <button class="ov-card" data-goto="match"><span class="ov-num" id="ovOutfit">0</span><span class="ov-label">我的套装</span></button>
+      <button class="ov-card" data-goto="match"><span class="ov-num" id="ovLook">0</span><span class="ov-label">身上穿着</span></button>
+    </div>
+
+    <div class="tip-card" id="installTip" hidden>
+      📱 <b>安装到 iPhone 主屏幕</b>：用 Safari 打开本页 → 点底部「分享」按钮 → 选「添加到主屏幕」
+    </div>
+  </section>
+
+  <!-- ===== 衣橱 ===== -->
+  <section class="page" id="page-closet">
+    <header class="page-head">
+      <h1>衣橱</h1>
+      <span class="sub" id="closetCount"></span>
+    </header>
+    <div class="chips" id="stateChips"></div>
+    <div class="chips" id="catChips"></div>
+    <div class="clothes-grid" id="clothesGrid"></div>
+    <div class="empty" id="closetEmpty" hidden>🧺 衣橱空空的<br>点右下角 ＋ 拍照添加第一件衣服</div>
+    <button class="fab" id="btnAdd" aria-label="添加衣物">＋</button>
+  </section>
+
+  <!-- ===== 搭配（试衣间） ===== -->
+  <section class="page" id="page-match">
+    <header class="page-head">
+      <h1>搭配</h1>
+      <div class="gender-sw" id="genderSw">
+        <button data-g="female" class="on">♀ 女</button>
+        <button data-g="male">♂ 男</button>
+      </div>
+    </header>
+
+    <div class="fitting">
+      <div class="model-box">
+        <svg id="modelSvg" viewBox="0 0 220 460" xmlns="http://www.w3.org/2000/svg">
+          <!-- 地面阴影 -->
+          <ellipse cx="110" cy="444" rx="56" ry="8" fill="#00000014"/>
+          <!-- 身体 -->
+          <g id="figure">
+            <rect x="90" y="195" width="16" height="245" rx="9" fill="#f7cfae"/>
+            <rect x="114" y="195" width="16" height="245" rx="9" fill="#f7cfae"/>
+            <rect x="62" y="112" width="16" height="112" rx="8" fill="#f7cfae" transform="rotate(9 70 120)"/>
+            <rect x="142" y="112" width="16" height="112" rx="8" fill="#f7cfae" transform="rotate(-9 150 120)"/>
+            <path id="torso-f" d="M88,96 C87,124 89,148 93,166 C96,186 102,206 110,206 C118,206 124,186 127,166 C131,148 133,124 132,96 Z" fill="#f7cfae"/>
+            <path id="torso-m" d="M84,96 C83,126 87,154 92,174 C95,192 102,208 110,208 C118,208 125,192 128,174 C133,154 137,126 136,96 Z" fill="#f7cfae" style="display:none"/>
+            <rect x="101" y="74" width="18" height="24" rx="7" fill="#f7cfae"/>
+            <circle cx="110" cy="52" r="30" fill="#f7cfae"/>
+            <!-- 头发 -->
+            <g id="hair-f">
+              <path d="M78,54 Q76,12 110,10 Q144,12 142,54 Q144,80 133,98 L122,98 Q132,64 126,38 Q119,28 110,28 Q101,28 94,38 Q88,64 98,98 L87,98 Q76,80 78,54 Z" fill="#5b4a3f"/>
+            </g>
+            <g id="hair-m" style="display:none">
+              <path d="M80,52 Q78,14 110,12 Q142,14 140,52 Q140,36 128,30 Q118,25 110,25 Q96,25 88,31 Q80,37 80,52 Z" fill="#3d3229"/>
+            </g>
+            <!-- 表情 -->
+            <circle cx="100" cy="50" r="2.6" fill="#5b4a3f"/>
+            <circle cx="120" cy="50" r="2.6" fill="#5b4a3f"/>
+            <circle cx="91" cy="60" r="4.5" fill="#ffb3ba" opacity="0.55"/>
+            <circle cx="129" cy="60" r="4.5" fill="#ffb3ba" opacity="0.55"/>
+            <path d="M104,62 Q110,68 116,62" stroke="#d97b6c" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- 服装层（JS 控制显隐与着色） -->
+          <g id="c-bottom" style="display:none">
+            <path class="fillc" d="M88,188 L132,188 L131,344 L113,344 L112,254 L108,254 L107,344 L89,344 Z" stroke="#00000020" stroke-width="1"/>
+          </g>
+          <g id="c-top" style="display:none">
+            <path class="fillc" d="M88,94 L64,124 L76,150 L90,132 L89,200 L131,200 L130,132 L144,150 L156,124 L132,94 Q110,106 88,94 Z" stroke="#00000020" stroke-width="1"/>
+            <path d="M97,95 Q110,107 123,95" stroke="#00000025" stroke-width="1.5" fill="none"/>
+          </g>
+          <g id="c-outer" style="display:none">
+            <path class="fillc" d="M86,92 L58,124 L70,156 L86,134 L84,262 L106,258 L108,106 Z" stroke="#00000025" stroke-width="1"/>
+            <path class="fillc" d="M134,92 L162,124 L150,156 L134,134 L136,262 L114,258 L112,106 Z" stroke="#00000025" stroke-width="1"/>
+            <path d="M86,92 L108,106 M134,92 L112,106" stroke="#00000030" stroke-width="1.5" fill="none"/>
+          </g>
+          <g id="c-shoes" style="display:none">
+            <path class="fillc" d="M86,420 Q86,440 102,440 L110,440 L110,420 Z" stroke="#00000020" stroke-width="1"/>
+            <path class="fillc" d="M110,420 L110,440 L118,440 Q134,440 134,420 Z" stroke="#00000020" stroke-width="1"/>
+          </g>
+          <g id="c-acc" style="display:none">
+            <path class="fillc" d="M92,78 Q110,92 128,78 L131,92 Q110,106 89,92 Z" stroke="#00000020" stroke-width="1"/>
+            <path class="fillc" d="M116,98 L124,134 L110,136 L107,100 Z" stroke="#00000020" stroke-width="1"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div class="look-bar">
+      <button class="ghost-btn" id="btnClearLook">清空穿搭</button>
+      <button class="primary-btn" id="btnSaveOutfit">保存为套装</button>
+    </div>
+
+    <h2 class="sec-title">我的套装</h2>
+    <div id="outfitList"></div>
+    <div class="empty" id="outfitEmpty" hidden>尚无套装<br>穿好衣服后点「保存为套装」</div>
+  </section>
+
+</main>
+
+<!-- ===== 底部导航 ===== -->
+<nav id="tabbar">
+  <button data-tab="home" class="on"><span class="t-ico">🏠</span><span>首页</span></button>
+  <button data-tab="closet"><span class="t-ico">👗</span><span>衣橱</span></button>
+  <button data-tab="match"><span class="t-ico">🧍</span><span>搭配</span></button>
+</nav>
+
+<!-- 弹层 / 提示 -->
+<div id="sheetMask"></div>
+<div id="sheet"><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<!-- 隐藏的拍照/相册输入 -->
+<input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileGallery" accept="image/*" hidden>
+
+<script src="js/utils.js"></script>
+<script src="js/db.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/closet.js"></script>
+<script src="js/match.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
