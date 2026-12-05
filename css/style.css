@@ -1,8 +1,8 @@
 /* ===================== 基础 ===================== */
 :root{
-  --bg:#f6f7fb; --card:#fff; --ink:#333; --ink2:#888;
-  --primary:#ff7aa0; --primary-deep:#f55e8b; --line:#eef0f4;
-  --radius:16px; --shadow:0 4px 18px rgba(90,80,110,.10);
+  --bg:#f6f7f9; --card:#fff; --ink:#2b2f36; --ink2:#8b92a0;
+  --primary:#ff7aa0; --primary-deep:#f55e8b; --btn:#2f3542; --line:#edf0f4;
+  --radius:16px; --shadow:0 4px 16px rgba(60,80,110,.08);
   --tabbar-h:60px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,27 +39,27 @@ img{display:block}
 
 /* ===================== 首页天气 ===================== */
 .home-hero{
-  background:linear-gradient(135deg,#ff9ab6 0%,#ff7aa0 55%,#f76d9c 100%);
-  border-radius:22px;padding:18px 18px 16px;color:#fff;box-shadow:var(--shadow);
+  background:linear-gradient(150deg,#e7f1fc 0%,#f4f9fe 55%,#e9f4fd 100%);
+  border-radius:22px;padding:18px 18px 16px;color:#33506b;box-shadow:var(--shadow);
 }
 .loc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .loc-name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
-.mini-btn{background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#fff}
-.mini-btn:active{background:rgba(255,255,255,.36)}
+.mini-btn{background:rgba(51,80,107,.10);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#3d6285}
+.mini-btn:active{background:rgba(51,80,107,.20)}
 .weather-main{display:flex;align-items:center;justify-content:space-between}
 .w-temp{font-size:64px;font-weight:200;letter-spacing:-2px;line-height:1.05}
 .w-deg{font-size:20px;font-weight:400;margin-left:2px}
 .w-desc{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:500;margin-top:2px}
 .w-extra{font-size:12.5px;opacity:.9;margin-top:6px}
-.w-emoji{font-size:64px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+.w-emoji{font-size:64px;filter:drop-shadow(0 4px 8px rgba(51,80,107,.15))}
 .w-days{display:flex;gap:8px;margin-top:14px}
-.w-day{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}
+.w-day{flex:1;background:rgba(255,255,255,.66);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}
 .w-day .d-ico{font-size:20px;margin:3px 0}
-.w-day .d-mm{opacity:.92;font-size:11px}
-.w-error{background:rgba(0,0,0,.14);border-radius:10px;padding:8px 12px;font-size:12.5px;margin-top:10px}
+.w-day .d-mm{opacity:.85;font-size:11px}
+.w-error{background:rgba(51,80,107,.08);border-radius:10px;padding:8px 12px;font-size:12.5px;margin-top:10px}
 
 /* 概览 */
-.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .ov-card{
   background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
   padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;
@@ -72,7 +72,7 @@ img{display:block}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px;margin-bottom:10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:#666}
-.chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.chip.on{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
 
 /* ===================== 衣橱网格 ===================== */
 .clothes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -104,7 +104,7 @@ img{display:block}
 /* ===================== 试衣间 ===================== */
 .fitting{display:flex;gap:10px;align-items:stretch}
 .model-box{
-  flex:0 0 46%;background:linear-gradient(180deg,#fff, #fdf3f6);border-radius:20px;
+  flex:0 0 46%;background:linear-gradient(180deg,#fff,#f5f8fc);border-radius:20px;
   box-shadow:var(--shadow);padding:10px 4px;display:flex;align-items:center;justify-content:center;
 }
 .model-box svg{width:100%;max-height:52dvh}
@@ -124,8 +124,8 @@ img{display:block}
 .slot-x{color:#c3c8d2;font-size:16px;padding:6px}
 .look-bar{display:flex;gap:10px;margin-top:14px}
 .primary-btn{
-  flex:1;background:linear-gradient(135deg,#ff9ab6,#ff7aa0);color:#fff;font-weight:600;
-  border-radius:14px;padding:13px;font-size:15.5px;box-shadow:0 5px 14px rgba(245,94,139,.35);
+  flex:1;background:var(--btn);color:#fff;font-weight:600;
+  border-radius:14px;padding:13px;font-size:15.5px;box-shadow:0 4px 12px rgba(47,53,66,.20);
 }
 .primary-btn:active{opacity:.85}
 .ghost-btn{
@@ -147,7 +147,7 @@ img{display:block}
 .o-thumbs .ph{width:52px;height:52px;border-radius:10px;border:1.5px dashed #dfe3ea;display:flex;align-items:center;justify-content:center;color:#c9ced8;font-size:16px}
 .o-actions{display:flex;gap:8px}
 .o-actions button{flex:1;border-radius:10px;padding:9px;font-size:13.5px;font-weight:600}
-.o-wear{background:var(--primary);color:#fff}
+.o-wear{background:var(--btn);color:#fff}
 .o-del{background:#f2f3f7;color:#8a90a0}
 
 /* ===================== 底部弹层 ===================== */
@@ -180,16 +180,16 @@ body.sheet-open #sheet{transform:translateY(0)}
   width:100%;background:#f4f5f9;border-radius:12px;border:1.5px solid transparent;
   padding:12px 14px;font-size:15px;color:var(--ink);outline:none;
 }
-.field:focus{border-color:var(--primary);background:#fff}
+.field:focus{border-color:#a9c6e8;background:#fff}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{background:#f4f5f9;border-radius:10px;padding:9px 14px;font-size:13.5px;color:#666}
-.seg button.on{background:var(--primary);color:#fff;font-weight:600}
+.seg button.on{background:var(--btn);color:#fff;font-weight:600}
 .color-row{display:flex;align-items:center;gap:12px}
 .color-dot{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #d8dce4}
 .color-row input[type=color]{width:44px;height:38px;border:none;background:none;padding:0}
 .color-hex{font-size:13px;color:var(--ink2)}
 .save-btn{
-  width:100%;margin-top:18px;background:linear-gradient(135deg,#ff9ab6,#ff7aa0);color:#fff;
+  width:100%;margin-top:18px;background:var(--btn);color:#fff;
   font-weight:700;border-radius:14px;padding:14px;font-size:16px;
 }
 .danger-btn{background:#fff1f3;color:#e5484d;font-weight:600}

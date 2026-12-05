@@ -27,7 +27,7 @@ const Weather = {
   },
 
   renderCityName() {
-    $('#locName').textContent = '📍 ' + (this.city ? this.city.name : '未设置城市');
+    $('#locName').textContent = '📍 ' + (this.city ? t2s(this.city.name) : '未设置城市');
   },
 
   /* 定位：浏览器定位 → 反查区域名（具体到区/县级） */
@@ -46,7 +46,7 @@ const Weather = {
           const d = await r.json();
           const area = d.locality || d.city || d.principalSubdivision || '';
           const city = d.city && d.city !== d.locality ? `${d.city}·${area}` : (area || d.principalSubdivision || '当前位置');
-          this.setCity({ name: city, lat, lon });
+          this.setCity({ name: t2s(city), lat, lon });
         } catch (e) {
           this.setCity({ name: '当前位置', lat, lon });
         }
@@ -134,12 +134,12 @@ const Weather = {
           return;
         }
         $('#cityList').innerHTML = d.results.map((x, i) =>
-          `<button class="city-item" data-i="${i}">${escapeHtml(x.name)}` +
-          `<small>${escapeHtml([x.admin1, x.country].filter(Boolean).join(' · '))}</small></button>`
+          `<button class="city-item" data-i="${i}">${escapeHtml(t2s(x.name))}` +
+          `<small>${escapeHtml(t2s([x.admin1, x.country].filter(Boolean).join(' · ')))}</small></button>`
         ).join('');
         $$('#cityList .city-item').forEach(btn => btn.addEventListener('click', () => {
           const x = d.results[btn.dataset.i];
-          this.setCity({ name: x.name, lat: x.latitude, lon: x.longitude });
+          this.setCity({ name: t2s(x.name), lat: x.latitude, lon: x.longitude });
           closeSheet();
           toast('已切换到 ' + x.name);
         }));

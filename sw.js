@@ -1,5 +1,5 @@
 /* 衣橱 PWA Service Worker —— 静态资源离线缓存（天气 API 不缓存，保持实时） */
-const CACHE = 'wardrobe-v1';
+const CACHE = 'wardrobe-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {

@@ -59,7 +59,6 @@ const App = {
       $('#ovReady').textContent = clothes.filter(x => x.state === 'ready').length;
       $('#ovWash').textContent = clothes.filter(x => x.state === 'wash').length;
       $('#ovOutfit').textContent = outfits.length;
-      $('#ovLook').textContent = Object.values(Match.look).filter(Boolean).length;
     } catch (e) { /* DB 未就绪时忽略 */ }
   }
 };
