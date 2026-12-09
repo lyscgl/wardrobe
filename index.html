@@ -74,57 +74,23 @@
     </header>
 
     <div class="fitting">
-      <div class="model-box">
-        <svg id="modelSvg" viewBox="0 0 220 460" xmlns="http://www.w3.org/2000/svg">
-          <!-- 地面阴影 -->
-          <ellipse cx="110" cy="444" rx="56" ry="8" fill="#00000014"/>
-          <!-- 身体 -->
-          <g id="figure">
-            <rect x="90" y="195" width="16" height="245" rx="9" fill="#f7cfae"/>
-            <rect x="114" y="195" width="16" height="245" rx="9" fill="#f7cfae"/>
-            <rect x="62" y="112" width="16" height="112" rx="8" fill="#f7cfae" transform="rotate(9 70 120)"/>
-            <rect x="142" y="112" width="16" height="112" rx="8" fill="#f7cfae" transform="rotate(-9 150 120)"/>
-            <path id="torso-f" d="M88,96 C87,124 89,148 93,166 C96,186 102,206 110,206 C118,206 124,186 127,166 C131,148 133,124 132,96 Z" fill="#f7cfae"/>
-            <path id="torso-m" d="M84,96 C83,126 87,154 92,174 C95,192 102,208 110,208 C118,208 125,192 128,174 C133,154 137,126 136,96 Z" fill="#f7cfae" style="display:none"/>
-            <rect x="101" y="74" width="18" height="24" rx="7" fill="#f7cfae"/>
-            <circle cx="110" cy="52" r="30" fill="#f7cfae"/>
-            <!-- 头发 -->
-            <g id="hair-f">
-              <path d="M78,54 Q76,12 110,10 Q144,12 142,54 Q144,80 133,98 L122,98 Q132,64 126,38 Q119,28 110,28 Q101,28 94,38 Q88,64 98,98 L87,98 Q76,80 78,54 Z" fill="#5b4a3f"/>
-            </g>
-            <g id="hair-m" style="display:none">
-              <path d="M80,52 Q78,14 110,12 Q142,14 140,52 Q140,36 128,30 Q118,25 110,25 Q96,25 88,31 Q80,37 80,52 Z" fill="#3d3229"/>
-            </g>
-            <!-- 表情 -->
-            <circle cx="100" cy="50" r="2.6" fill="#5b4a3f"/>
-            <circle cx="120" cy="50" r="2.6" fill="#5b4a3f"/>
-            <circle cx="91" cy="60" r="4.5" fill="#ffb3ba" opacity="0.55"/>
-            <circle cx="129" cy="60" r="4.5" fill="#ffb3ba" opacity="0.55"/>
-            <path d="M104,62 Q110,68 116,62" stroke="#d97b6c" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </g>
-
-          <!-- 服装层（JS 控制显隐与着色） -->
-          <g id="c-bottom" style="display:none">
-            <path class="fillc" d="M88,188 L132,188 L131,344 L113,344 L112,254 L108,254 L107,344 L89,344 Z" stroke="#00000020" stroke-width="1"/>
-          </g>
-          <g id="c-top" style="display:none">
-            <path class="fillc" d="M88,94 L64,124 L76,150 L90,132 L89,200 L131,200 L130,132 L144,150 L156,124 L132,94 Q110,106 88,94 Z" stroke="#00000020" stroke-width="1"/>
-            <path d="M97,95 Q110,107 123,95" stroke="#00000025" stroke-width="1.5" fill="none"/>
-          </g>
-          <g id="c-outer" style="display:none">
-            <path class="fillc" d="M86,92 L58,124 L70,156 L86,134 L84,262 L106,258 L108,106 Z" stroke="#00000025" stroke-width="1"/>
-            <path class="fillc" d="M134,92 L162,124 L150,156 L134,134 L136,262 L114,258 L112,106 Z" stroke="#00000025" stroke-width="1"/>
-            <path d="M86,92 L108,106 M134,92 L112,106" stroke="#00000030" stroke-width="1.5" fill="none"/>
-          </g>
-          <g id="c-shoes" style="display:none">
-            <path class="fillc" d="M86,420 Q86,440 102,440 L110,440 L110,420 Z" stroke="#00000020" stroke-width="1"/>
-            <path class="fillc" d="M110,420 L110,440 L118,440 Q134,440 134,420 Z" stroke="#00000020" stroke-width="1"/>
-          </g>
-          <g id="c-acc" style="display:none">
-            <path class="fillc" d="M92,78 Q110,92 128,78 L131,92 Q110,106 89,92 Z" stroke="#00000020" stroke-width="1"/>
-            <path class="fillc" d="M116,98 L124,134 L110,136 L107,100 Z" stroke="#00000020" stroke-width="1"/>
-          </g>
-        </svg>
+      <div class="model-col">
+        <div class="model-box" id="modelBox">
+          <div class="model-stage">
+            <div class="model-rot" id="modelRot"><!-- 四平面由 JS 注入 --></div>
+          </div>
+        </div>
+        <div class="view-btns" id="viewBtns">
+          <button data-r="0" class="on">正面</button>
+          <button data-r="90">侧面</button>
+          <button data-r="180">背面</button>
+        </div>
+        <div class="hair-chips" id="hairChips">
+          <button data-h="straight" class="on">黑长直</button>
+          <button data-h="ponytail">单马尾</button>
+          <button data-h="braid">麻花辫</button>
+        </div>
+        <div class="drag-hint">左右拖动模型可旋转</div>
       </div>
 
       <div class="slots" id="slots"></div>
