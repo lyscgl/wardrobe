@@ -1,6 +1,6 @@
-/* 搭配模块：伪3D试衣间（四平面可旋转）、发型切换、照片贴图、套装管理
+/* 搭配模块：试衣间（WebGL 3D 人偶优先，SVG 四平面兜底）、发型切换、照片贴图、套装管理
    规则：待洗衣物不参与搭配；含待洗衣物的套装无法穿上
-   3D 原理：4 个平面分别显示 正面/左侧面/背面/右侧面，
+   SVG 兜底原理：4 个平面分别显示 正面/左侧面/背面/右侧面，
    平面角 f=0 l=90 b=180 r=-90，容器 rotateY(r) 时平面可见当 cos(r+平面角)>0，
    配合 opacity 交叉淡化 + backface-visibility 实现任意角度自然过渡 */
 const Match = {
@@ -8,34 +8,34 @@ const Match = {
   gender: localStorage.getItem('wardrobe-gender') || 'female',
   hair: localStorage.getItem('wardrobe-hair') || 'straight',
   rot: 0,
+  mode3d: false,
   look: (() => { try { return JSON.parse(localStorage.getItem('look') || '{}'); } catch (e) { return {}; } })(),
   _worn: {},
 
-  init() {
+  async init() {
     this.renderGender();
     this.renderSlots();
-    this.renderModel();
     this.renderOutfits();
+    await this.initModel();
+    this.renderModel();
     $$('#genderSw button').forEach(b => b.onclick = () => {
+      if (b.dataset.g === this.gender) return;
       this.gender = b.dataset.g;
       localStorage.setItem('wardrobe-gender', this.gender);
       this.renderGender();
-      this.renderModel();
+      if (this.mode3d) this.switchAvatar(); else this.renderModel();
     });
     /* 视角快捷按钮 */
-    $$('#viewBtns button').forEach(b => b.onclick = () => {
-      this.rot = +b.dataset.r;
-      this.applyRot();
-    });
-    /* 发型切换（男女均可用） */
+    $$('#viewBtns button').forEach(b => b.onclick = () => this.viewTo(+b.dataset.r));
+    /* 发型切换（3D 人偶为固定发型，仅 SVG 兜底模式可用） */
     $$('#hairChips button').forEach(b => b.classList.toggle('on', b.dataset.h === this.hair));
     $$('#hairChips button').forEach(b => b.onclick = () => {
       this.hair = b.dataset.h;
       localStorage.setItem('wardrobe-hair', this.hair);
       $$('#hairChips button').forEach(x => x.classList.toggle('on', x === b));
-      this.renderPlanes();
+      if (!this.mode3d) this.renderPlanes();
     });
-    this.bindDrag();
+    if (!this.mode3d) this.bindDrag();
     $('#btnClearLook').onclick = () => {
       this.look = {};
       localStorage.setItem('look', JSON.stringify(this.look));
@@ -47,6 +47,103 @@ const Match = {
   },
 
   refresh() { this.renderSlots(); this.renderModel(); this.renderOutfits(); },
+
+  /* ---- 3D 模型接入：WebGL 人偶优先，失败回退 SVG 四平面 ---- */
+  async initModel() {
+    const box = $('#modelBox');
+    try {
+      let M = self.__m3dReady;
+      if (!M && self.__m3dReady === undefined) {
+        M = await new Promise(res => {
+          const t0 = Date.now();
+          const check = () => {
+            if (self.__m3dReady !== undefined) res(self.__m3dReady);
+            else if (Date.now() - t0 > 5000) res(null);
+            else setTimeout(check, 60);
+          };
+          check();
+        });
+      }
+      if (!M || !(await M.init(box))) return;
+      box.classList.add('d3', 'loading');
+      try {
+        await M.setGender(this.gender);
+        this.mode3d = true;
+        box.classList.remove('loading');
+      } catch (e) { this.teardown3d(); }
+    } catch (e) { this.teardown3d(); }
+    if (this.mode3d) {
+      const rotEl = $('#modelRot');
+      if (rotEl) rotEl.style.display = 'none';
+      const hair = $('#hairChips');
+      if (hair) hair.style.display = 'none';
+      const hint = $('.drag-hint');
+      if (hint) hint.textContent = '3D 模型 · 左右拖动自由旋转';
+    } else {
+      this.renderPlanes();
+    }
+  },
+
+  async switchAvatar() {
+    const box = $('#modelBox');
+    box.classList.add('loading');
+    try {
+      await self.Model3D.setGender(this.gender);
+      this.rot = 0;
+      this.syncViewBtns();
+      this.renderModel();
+    } catch (e) {
+      /* 切换人偶失败（如网络中断）：回退 SVG 模式 */
+      this.mode3d = false;
+      this.teardown3d();
+      const rotEl = $('#modelRot'); if (rotEl) rotEl.style.display = '';
+      const hair = $('#hairChips'); if (hair) hair.style.display = '';
+      const hint = $('.drag-hint'); if (hint) hint.textContent = '左右拖动模型可旋转';
+      this.renderModel();
+    }
+    box.classList.remove('loading');
+  },
+
+  /* 撤除 3D：移除 canvas、角标与 d3 样式，恢复 SVG 展示 */
+  teardown3d() {
+    const box = $('#modelBox');
+    box.classList.remove('d3', 'loading');
+    const c = box.querySelector('.model-canvas');
+    if (c) c.remove();
+    const ov = $('#wearOverlay');
+    if (ov) ov.remove();
+  },
+
+  viewTo(r) {
+    this.rot = r;
+    if (this.mode3d) {
+      self.Model3D.setView(r);
+      this.syncViewBtns();
+    } else {
+      this.applyRot();
+    }
+  },
+
+  syncViewBtns() {
+    $$('#viewBtns button').forEach(b => b.classList.toggle('on', +b.dataset.r === this.rot));
+  },
+
+  /* 外套/配饰：3D 人偶暂不建模，以角标形式贴在模型区右上角 */
+  renderWearOverlay() {
+    const box = $('#modelBox');
+    let ov = $('#wearOverlay');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'wearOverlay'; box.appendChild(ov); }
+    const items = this.SLOTS
+      .filter(([slot]) => slot === 'outer' || slot === 'acc')
+      .map(([slot, label]) => ({ slot, label, it: this._worn[slot] }))
+      .filter(x => x.it);
+    ov.hidden = !items.length;
+    ov.innerHTML = items.map(x => `
+      <button class="wear-chip" data-x="${x.slot}">
+        <img src="${x.it.photo}" alt=""><span>${escapeHtml(x.label)}</span><i>✕</i>
+      </button>`).join('');
+    $$('#wearOverlay .wear-chip').forEach(b => b.onclick = () => this.takeOff(b.dataset.x));
+  },
 
   renderGender() {
     $$('#genderSw button').forEach(b => b.classList.toggle('on', b.dataset.g === this.gender));
@@ -79,12 +176,17 @@ const Match = {
     });
   },
 
-  /* ---- 伪3D 模型 ---- */
+  /* ---- 模型渲染：3D 或 SVG 兜底 ---- */
   async renderModel() {
     const clothes = await this.allClothes();
     this._worn = {};
     for (const [slot] of this.SLOTS) this._worn[slot] = clothes.find(x => x.id === this.look[slot]) || null;
-    this.renderPlanes();
+    if (this.mode3d) {
+      self.Model3D.setWorn({ top: this._worn.top, bottom: this._worn.bottom, shoes: this._worn.shoes });
+      this.renderWearOverlay();
+    } else {
+      this.renderPlanes();
+    }
   },
 
   renderPlanes() {
