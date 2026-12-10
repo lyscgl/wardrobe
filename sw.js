@@ -1,5 +1,5 @@
 /* 衣橱 PWA Service Worker —— 静态资源离线缓存（天气 API 不缓存，保持实时） */
-const CACHE = 'wardrobe-v4';
+const CACHE = 'wardrobe-v31';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -27,8 +27,10 @@ self.addEventListener('fetch', (e) => {
       (hit) =>
         hit ||
         fetch(e.request).then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          if (res.ok) { // 404/500 等失败响应绝不写入缓存，避免坏响应被 cache-first 永久持有
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
           return res;
         }).catch(() => caches.match('./index.html'))
     )

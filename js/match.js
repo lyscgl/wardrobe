@@ -51,10 +51,11 @@ const Match = {
   /* ---- 3D 模型接入：WebGL 人偶优先，失败回退 SVG 四平面 ---- */
   async initModel() {
     const box = $('#modelBox');
+    let lastErr = '';
     try {
-      let M = self.__m3dReady;
-      if (!M && self.__m3dReady === undefined) {
-        M = await new Promise(res => {
+      let ready = self.__m3dReady;
+      if (ready === undefined) {
+        ready = await new Promise(res => {
           const t0 = Date.now();
           const check = () => {
             if (self.__m3dReady !== undefined) res(self.__m3dReady);
@@ -64,22 +65,37 @@ const Match = {
           check();
         });
       }
-      if (!M || !(await M.init(box))) return;
+      /* __m3dReady 是 Promise<Model3D|null>，必须先解开再调用 */
+      const M = ready && typeof ready.then === 'function' ? await ready : ready;
+      if (!M) throw new Error(self.__m3dErr || '模型模块未就绪');
+      if (!(await M.init(box))) throw new Error('init 失败');
       box.classList.add('d3', 'loading');
       try {
         await M.setGender(this.gender);
         this.mode3d = true;
         box.classList.remove('loading');
-      } catch (e) { this.teardown3d(); }
-    } catch (e) { this.teardown3d(); }
+      } catch (e) {
+        const st = e && e.stack ? String(e.stack) : '';
+        const fr = st.match(/at\s+(?:async\s+)?(\S+?)\s*\([^()\n]*?:(\d+):\d+\)/) || st.match(/at\s+[^\s()]*?:(\d+):\d+/);
+        lastErr = '切换性别: ' + (e && e.message || e) + (fr ? ` [${fr[2] ? fr[1] + ':' + fr[2] : '行' + fr[1]}]` : '');
+        console.error('[m3d] setGender 异常:', e);
+        this.teardown3d();
+      }
+    } catch (e) {
+      lastErr = (e && (e.message || String(e))) || '未知错误';
+      this.teardown3d();
+    }
     if (this.mode3d) {
       const rotEl = $('#modelRot');
       if (rotEl) rotEl.style.display = 'none';
       const hair = $('#hairChips');
       if (hair) hair.style.display = 'none';
       const hint = $('.drag-hint');
-      if (hint) hint.textContent = '3D 模型 · 左右拖动自由旋转';
+      if (hint) hint.textContent = '3D 模型 · 拖动 360° 旋转 · 滚轮/双指缩放';
     } else {
+      if (lastErr) console.error('[m3d] 回退SVG:', lastErr);
+      const hint = $('.drag-hint');
+      if (hint) hint.textContent = lastErr ? ('3D加载失败: ' + lastErr) : '左右拖动模型可旋转';
       this.renderPlanes();
     }
   },

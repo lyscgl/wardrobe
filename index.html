@@ -128,9 +128,12 @@
 <script src="js/db.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/closet.js"></script>
-<script src="js/match.js"></script>
+<script src="js/match.js?v=27"></script>
 <script src="js/app.js"></script>
 <!-- WebGL 3D 人偶（可选增强，失败自动回退 SVG） -->
-<script type="module" src="js/model3d.js"></script>
+<script type="importmap">
+{"imports":{"three":"./js/vendor/three.module.min.js"}}
+</script>
+<script type="module" src="js/model3d.js?v=30"></script>
 </body>
 </html>
