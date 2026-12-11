@@ -128,6 +128,7 @@ img{display:block}
 .hair-chips button{background:#fff;border:1px solid #dfe3ea;border-radius:999px;padding:5px 10px;font-size:11.5px;color:#666}
 .hair-chips button.on{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
 .drag-hint{font-size:10.5px;color:#b6bcc8;text-align:center}
+.credit-note{font-size:9px;color:#ccd2dc;text-align:center;margin-top:2px}
 
 /* ===== WebGL 3D 人偶 ===== */
 .model-box{position:relative}

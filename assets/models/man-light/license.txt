@@ -1,0 +1,11 @@
+Model Information:
+* title:	Talking man
+* source:	https://sketchfab.com/3d-models/talking-man-c59f3bf953ad4d3cbbaaa1a509a30263
+* author:	joan.jn (https://sketchfab.com/joan.jn)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Talking man" (https://sketchfab.com/3d-models/talking-man-c59f3bf953ad4d3cbbaaa1a509a30263) by joan.jn (https://sketchfab.com/joan.jn) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

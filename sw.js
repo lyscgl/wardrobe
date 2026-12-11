@@ -1,5 +1,5 @@
 /* 衣橱 PWA Service Worker —— 静态资源离线缓存（天气 API 不缓存，保持实时） */
-const CACHE = 'wardrobe-v31';
+const CACHE = 'wardrobe-v32';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,19 @@ self.addEventListener('fetch', (e) => {
   if (/open-meteo\.com|bigdatacloud\.net/.test(url.hostname)) return;
   // 仅缓存同源资源
   if (url.origin !== location.origin) return;
+  // 页面导航走 network-first：改版后立即生效，离线时回退缓存页
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(
       (hit) =>

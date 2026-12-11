@@ -60,10 +60,11 @@
     if (!T) throw lastErr || new Error('three load failed');
   }
 
-  /* ---- GLB 写实人偶（Grab3D CC0 公共领域资产）：懒加载 GLTFLoader + 失败回退 ---- */
+  /* ---- GLTF 写实人偶（Sketchfab CC BY 4.0：女 Alina Ip by jungle_jim / 男 Talking man by joan.jn）
+     懒加载 GLTFLoader + specGloss 材质运行时转换 + 失败回退程序化建模 ---- */
   const GLB_SOURCES = {
-    female: new URL('../assets/models/woman-light.glb', import.meta.url).href,
-    male: new URL('../assets/models/man-light.glb', import.meta.url).href
+    female: new URL('../assets/models/woman-light/scene.gltf', import.meta.url).href,
+    male: new URL('../assets/models/man-light/scene.gltf', import.meta.url).href
   };
 
   let GLTFLoaderCtor = null;
@@ -76,11 +77,59 @@
     return GLTFLoaderCtor;
   }
 
+  /* Sketchfab glTF 声明了已弃用的 KHR_materials_pbrSpecularGlossiness（three r151+ 移除支持），
+     加载前在 JSON 层转标准 metallicRoughness：diffuse→baseColor、roughness≈1-glossiness、金属度 0 */
+  function patchSpecGloss(json) {
+    const req = (json.extensionsRequired || []).filter(e => e !== 'KHR_materials_pbrSpecularGlossiness');
+    if (req.length) json.extensionsRequired = req; else delete json.extensionsRequired;
+    const used = (json.extensionsUsed || []).filter(e => e !== 'KHR_materials_pbrSpecularGlossiness');
+    if (used.length) json.extensionsUsed = used; else delete json.extensionsUsed;
+    for (const m of json.materials || []) {
+      const sg = m.extensions && m.extensions.KHR_materials_pbrSpecularGlossiness;
+      if (!sg) continue;
+      const pbr = Object.assign({}, m.pbrMetallicRoughness, { metallicFactor: 0 });
+      if (sg.diffuseTexture) pbr.baseColorTexture = sg.diffuseTexture;
+      if (sg.diffuseFactor) pbr.baseColorFactor = sg.diffuseFactor;
+      const g = typeof sg.glossinessFactor === 'number' ? sg.glossinessFactor : 1;
+      pbr.roughnessFactor = Math.min(1, Math.max(0.08, 1 - g));
+      delete m.extensions.KHR_materials_pbrSpecularGlossiness;
+      if (m.extensions && !Object.keys(m.extensions).length) delete m.extensions;
+      m.pbrMetallicRoughness = pbr;
+    }
+    return json;
+  }
+
+  /* 换装槽位重命名：Sketchfab 转换后节点名全是 Object_N，改按材质名关键词归类，
+     对接 collectRefs 的 outfit_top / outfit_bottom / outfit_shoes / hair_ / skin_ 前缀约定 */
+  const SLOT_RULES = [
+    ['outfit_top', /camisole|shirt|t-?shirt|blouse|jacket|sweater|hoodie|coat|vest/],
+    ['outfit_bottom', /denim|jeans|pants|trousers|shorts|skirt/],
+    ['outfit_shoes', /shoes?|sneaker|boot|sandal|heel/],
+    ['hair_', /hair|skullcap/],
+    ['skin_', /./]
+  ];
+  function classifySlots(gscene) {
+    gscene.traverse(o => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const tag = (mats.map(m => (m && m.name) || '').join('|') + ' ' + o.name).toLowerCase();
+      for (const [prefix, re] of SLOT_RULES) {
+        if (re.test(tag)) { o.name = prefix + '_' + o.name; break; }
+      }
+    });
+  }
+
   async function loadGLBAvatar(kind) {
     const Ctor = await loadGLTFLoader();
     const loader = new Ctor();
+    /* fetch 拿到 glTF JSON 做材质转换后交给 loader.parse（bin/贴图按 path 相对解析） */
+    const url = GLB_SOURCES[kind];
+    const base = url.slice(0, url.lastIndexOf('/') + 1);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('gltf http ' + res.status);
+    const json = patchSpecGloss(await res.json());
     const gltf = await new Promise((resolve, reject) =>
-      loader.load(GLB_SOURCES[kind], resolve, undefined, reject)
+      loader.parse(JSON.stringify(json), base, resolve, reject)
     );
     const g = gltf.scene || (gltf.scenes && gltf.scenes[0]);
     if (!g) throw new Error('glb has no scene');
@@ -97,14 +146,8 @@
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.9;
     });
+    classifySlots(g);
     return g;
-  }
-
-  /* GLB 蒙皮网格在祖先缩放后必须刷新 bindMatrix（bindMatrixInverse），
-     否则骨骼世界矩阵与 bindMatrixInverse 各叠加一次缩放 → 模型被双重缩放 */
-  function rebindGLB(gscene) {
-    root.updateMatrixWorld(true);
-    gscene.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.bind(o.skeleton, o.matrixWorld); });
   }
 
   /* ---- 几何小工具 ---- */
@@ -543,7 +586,6 @@
     const s = targetH / h0;
     gscene.scale.setScalar(gscene.scale.x * s); // 乘法缩放：缓存复用时在既有缩放基础上校正，避免被重置回原始身高
     root.updateMatrixWorld(true);
-    if (gscene.userData.isGLB) rebindGLB(gscene); // GLB 蒙皮：缩放后必须刷新 bindMatrix，否则被双重缩放
     box = new T.Box3().setFromObject(root);
     gscene.position.set(
       -(box.min.x + box.max.x) / 2,
